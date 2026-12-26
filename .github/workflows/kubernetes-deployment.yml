@@ -12,8 +12,9 @@ on:
           - prod
 
       template:
-        description: "Template name, e.g. dev-kubernetes"
+        description: "Template file name under hi-templates/kubernetes"
         required: true
+        default: "dev-kubernetes"
         type: string
 
       workspace:

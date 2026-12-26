@@ -20,6 +20,22 @@ variable "private_subnet_ids" {
   default     = []
 }
 
+variable "public_subnet_ids" {
+  description = "Subnet IDs injected by shared CICD; unused by Kubernetes"
+  type        = list(string)
+  default     = []
+}
+
+variable "workspace" {
+  description = "Unique deployment name used in Kubernetes resource names"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9-]{0,62}$", var.workspace))
+    error_message = "workspace must start with a letter or digit and contain only letters, digits, or hyphens (maximum 63 characters)."
+  }
+}
+
 variable "worker_count" {
   description = "Number of Kubernetes workers (1 or 2)"
   type        = number

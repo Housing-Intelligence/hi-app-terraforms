@@ -39,6 +39,10 @@ resource "aws_instance" "control_plane" {
 
   iam_instance_profile = local.instance_profile_name
 
+  depends_on = [
+    aws_vpc_endpoint.ssm
+  ]
+
   associate_public_ip_address = false
 
   root_block_device {
@@ -55,7 +59,7 @@ resource "aws_instance" "control_plane" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "${local.project_name}-${var.environment}-control-plane"
+    Name = "${var.workspace}-control-plane"
     Role = "control-plane"
   })
 }
@@ -78,6 +82,10 @@ resource "aws_instance" "worker" {
 
   iam_instance_profile = local.instance_profile_name
 
+  depends_on = [
+    aws_vpc_endpoint.ssm
+  ]
+
   associate_public_ip_address = false
 
   root_block_device {
@@ -86,6 +94,10 @@ resource "aws_instance" "worker" {
 
     encrypted             = true
     delete_on_termination = true
+
+    tags = merge(local.common_tags, {
+      Name = "${var.workspace}-worker-${count.index + 1}-root"
+    })
   }
 
   metadata_options {
@@ -94,7 +106,7 @@ resource "aws_instance" "worker" {
   }
 
   tags = merge(local.common_tags, {
-    Name = "${local.project_name}-${var.environment}-worker-${count.index + 1}"
+    Name = "${var.workspace}-worker-${count.index + 1}"
     Role = "worker"
   })
 }

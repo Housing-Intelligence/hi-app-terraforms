@@ -1,5 +1,5 @@
 resource "aws_security_group" "kubernetes" {
-  name        = "${local.project_name}-${var.environment}-sg"
+  name        = "${var.workspace}-sg"
   description = "Security group for Kubernetes nodes"
   vpc_id      = var.vpc_id
 
@@ -34,7 +34,7 @@ resource "aws_security_group" "kubernetes" {
   }
 
   tags = {
-    Name        = "${local.project_name}-${var.environment}-sg"
+    Name        = "${var.workspace}-sg"
     Environment = var.environment
     ManagedBy   = "Terraform"
   }
