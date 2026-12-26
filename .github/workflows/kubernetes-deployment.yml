@@ -1,0 +1,84 @@
+name: Kubernetes Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+
+      template:
+        description: "Template name, e.g. dev-kubernetes"
+        required: true
+        type: string
+
+      workspace:
+        description: "Terraform workspace, e.g. kubernetes-dev-01"
+        required: true
+        type: string
+
+      ami_id:
+        description: "Kubernetes AMI ID built by Packer, e.g. ami-xxxxxxxx"
+        required: true
+        type: string
+
+      operation:
+        description: "Terraform action to perform, e.g. apply or destroy"
+        required: true
+        type: choice
+        options:
+          - apply
+          - destroy
+
+jobs:
+  trigger-platform-cicd:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Trigger platform CI/CD
+        env:
+          GH_TOKEN: ${{ secrets.CICD_TRIGGER_TOKEN }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          TEMPLATE: ${{ inputs.template }}
+          WORKSPACE: ${{ inputs.workspace }}
+          AMI_ID: ${{ inputs.ami_id }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          set -euo pipefail
+
+          parameters_json="$(jq -cn \
+            --arg workspace "$WORKSPACE" \
+            --arg ami_id "$AMI_ID" \
+            '{workspace: $workspace, ami_id: $ami_id}')"
+
+          jq -n \
+            --arg environment "$ENVIRONMENT" \
+            --arg operation "$OPERATION" \
+            --arg template "$TEMPLATE" \
+            --arg parameters_json "$parameters_json" \
+            '{
+              ref: "main",
+              inputs: {
+                target_repository: "Housing-Intelligence/hi-app-terraforms",
+                terraform_directory: "kubernetes/terraform",
+                infra_name: "kubernetes",
+                template_name: $template,
+                environment: $environment,
+                operation: $operation,
+                parameters_json: $parameters_json
+              }
+            }' |
+          curl --fail-with-body --silent --show-error --location \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2026-03-10" \
+            --data-binary @- \
+            https://api.github.com/repos/Housing-Intelligence/hi-platform-cicd/actions/workflows/terraform.yml/dispatches
