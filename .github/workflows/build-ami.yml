@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       target_app:
-        description: "Target application, eg: airflow, backend"
+        description: "Target application, eg: airflow, kubernetes"
         required: true
         type: choice
         options:
           - airflow
-          - backend
+          - kubernetes
       environment:
         description: "Deployment environment"
         required: true
