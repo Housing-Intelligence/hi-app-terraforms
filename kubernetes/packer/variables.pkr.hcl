@@ -23,5 +23,5 @@ variable "kubernetes_minor_version" {
 
 variable "ami_volume_size" {
   type    = number
-  default = 30
+  default = 5
 }
