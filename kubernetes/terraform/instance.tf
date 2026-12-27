@@ -44,6 +44,8 @@ resource "aws_instance" "control_plane" {
   ]
 
   associate_public_ip_address = false
+  user_data                   = local.control_plane_user_data
+  user_data_replace_on_change = true
 
   root_block_device {
     volume_size = var.root_volume_size
@@ -87,6 +89,8 @@ resource "aws_instance" "worker" {
   ]
 
   associate_public_ip_address = false
+  user_data                   = local.worker_user_data
+  user_data_replace_on_change = true
 
   root_block_device {
     volume_size = var.root_volume_size

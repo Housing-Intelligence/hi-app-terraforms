@@ -57,7 +57,16 @@ jobs:
           parameters_json="$(jq -cn \
             --arg workspace "$WORKSPACE" \
             --arg ami_id "$AMI_ID" \
-            '{workspace: $workspace, ami_id: $ami_id}')"
+            --arg environment "$ENVIRONMENT" \
+            '{
+              workspace: $workspace,
+              ami_id: $ami_id,
+              cluster_id: ($workspace | ascii_downcase),
+              join_parameter_name: (
+                "/kubernetes/" + $environment + "/" +
+                ($workspace | ascii_downcase) + "/join-command"
+              )
+            }')"
 
           jq -n \
             --arg environment "$ENVIRONMENT" \

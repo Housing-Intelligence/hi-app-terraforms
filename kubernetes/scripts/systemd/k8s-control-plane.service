@@ -1,0 +1,19 @@
+[Unit]
+Description=Kubernetes Control Plane Bootstrap
+Wants=network-online.target
+After=network-online.target containerd.service
+Requires=containerd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+
+ExecStart=/usr/local/sbin/control-plane-bootstrap.sh
+
+Restart=on-failure
+RestartSec=30
+
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

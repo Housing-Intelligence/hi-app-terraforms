@@ -90,7 +90,7 @@ build {
 
       "sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y",
 
-      "sudo apt-get install -y ca-certificates curl gnupg apt-transport-https conntrack socat ipset ebtables ethtool openssh-server",
+      "sudo apt-get install -y awscli ca-certificates curl gnupg apt-transport-https conntrack socat ipset ebtables ethtool openssh-server",
 
       # Disable swap
       "sudo swapoff -a",
@@ -223,7 +223,19 @@ build {
   }
 
   # ----------------------------------------------------------
-  # 5. Install SSM Agent
+  # 5. Bake Calico manifest and images for private-subnet boots
+  # ----------------------------------------------------------
+
+  provisioner "shell" {
+    environment_vars = [
+      "CALICO_VERSION=${var.calico_version}"
+    ]
+
+    script = "${path.root}/scripts/05-prepare-calico.sh"
+  }
+
+  # ----------------------------------------------------------
+  # 6. Install SSM Agent
   # ----------------------------------------------------------
 
 
@@ -251,7 +263,7 @@ build {
 
 
   # ----------------------------------------------------------
-  # 5. Cleanup
+  # 7. Cleanup
   # ----------------------------------------------------------
 
     provisioner "shell" {
