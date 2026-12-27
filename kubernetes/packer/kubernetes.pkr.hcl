@@ -90,7 +90,7 @@ build {
 
       "sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y",
 
-      "sudo apt-get install -y awscli ca-certificates curl gnupg apt-transport-https conntrack socat ipset ebtables ethtool openssh-server",
+      "sudo apt-get install -y ca-certificates curl unzip gnupg apt-transport-https conntrack socat ipset ebtables ethtool openssh-server",
 
       # Disable swap
       "sudo swapoff -a",
@@ -115,9 +115,17 @@ build {
     ]
   }
 
+  # ----------------------------------------------------------
+  # 2. Install AWS CLI v2
+  # ----------------------------------------------------------
+
+  provisioner "shell" {
+    script = "${path.root}/scripts/00-install-aws-cli.sh"
+  }
+
 
   # ----------------------------------------------------------
-  # 2. Install containerd
+  # 3. Install containerd
   # ----------------------------------------------------------
 
   provisioner "shell" {
@@ -149,7 +157,7 @@ build {
 
 
   # ----------------------------------------------------------
-  # 3. Install Kubernetes
+  # 4. Install Kubernetes
   # ----------------------------------------------------------
 
   provisioner "shell" {
@@ -202,7 +210,7 @@ build {
 
 
   # ----------------------------------------------------------
-  # 4. Prepare directories
+  # 5. Prepare directories
   # ----------------------------------------------------------
 
   provisioner "shell" {
@@ -223,7 +231,7 @@ build {
   }
 
   # ----------------------------------------------------------
-  # 5. Bake Calico manifest and images for private-subnet boots
+  # 6. Bake Calico manifest and images for private-subnet boots
   # ----------------------------------------------------------
 
   provisioner "shell" {
@@ -235,7 +243,7 @@ build {
   }
 
   # ----------------------------------------------------------
-  # 6. Install SSM Agent
+  # 7. Install SSM Agent
   # ----------------------------------------------------------
 
 
@@ -263,7 +271,7 @@ build {
 
 
   # ----------------------------------------------------------
-  # 7. Cleanup
+  # 8. Cleanup
   # ----------------------------------------------------------
 
     provisioner "shell" {
