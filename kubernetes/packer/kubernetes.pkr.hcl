@@ -231,7 +231,20 @@ build {
   }
 
   # ----------------------------------------------------------
-  # 6. Bake Calico manifest and images for private-subnet boots
+  # 6. Install the ECR kubelet credential provider
+  # ----------------------------------------------------------
+
+  provisioner "shell" {
+    environment_vars = [
+      "AWS_REGION=${var.aws_region}",
+      "ECR_CREDENTIAL_PROVIDER_VERSION=v${var.kubernetes_minor_version}.0"
+    ]
+
+    script = "${path.root}/scripts/06-install-ecr-credential-provider.sh"
+  }
+
+  # ----------------------------------------------------------
+  # 7. Bake Calico manifest and images for private-subnet boots
   # ----------------------------------------------------------
 
   provisioner "shell" {
@@ -243,7 +256,7 @@ build {
   }
 
   # ----------------------------------------------------------
-  # 7. Install SSM Agent
+  # 8. Install SSM Agent
   # ----------------------------------------------------------
 
 
@@ -271,7 +284,7 @@ build {
 
 
   # ----------------------------------------------------------
-  # 8. Cleanup
+  # 9. Cleanup
   # ----------------------------------------------------------
 
     provisioner "shell" {

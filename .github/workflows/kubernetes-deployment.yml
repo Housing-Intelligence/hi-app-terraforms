@@ -27,6 +27,12 @@ on:
         required: true
         type: string
 
+      k8s_manifest_path:
+        description: "Path in the fixed manifests bucket; leave empty to use Terraform default (dev-latest)"
+        required: false
+        default: ""
+        type: string
+
       operation:
         description: "Terraform action to perform, e.g. apply or destroy"
         required: true
@@ -50,6 +56,7 @@ jobs:
           TEMPLATE: ${{ inputs.template }}
           WORKSPACE: ${{ inputs.workspace }}
           AMI_ID: ${{ inputs.ami_id }}
+          K8S_MANIFEST_PATH: ${{ inputs.k8s_manifest_path }}
           OPERATION: ${{ inputs.operation }}
         run: |
           set -euo pipefail
@@ -58,6 +65,7 @@ jobs:
             --arg workspace "$WORKSPACE" \
             --arg ami_id "$AMI_ID" \
             --arg environment "$ENVIRONMENT" \
+            --arg k8s_manifest_path "$K8S_MANIFEST_PATH" \
             '{
               workspace: $workspace,
               ami_id: $ami_id,
@@ -66,7 +74,13 @@ jobs:
                 "/kubernetes/" + $environment + "/" +
                 ($workspace | ascii_downcase) + "/join-command"
               )
-            }')"
+            } + (
+              if $k8s_manifest_path == "" then
+                {}
+              else
+                {k8s_manifest_path: $k8s_manifest_path}
+              end
+            )')"
 
           jq -n \
             --arg environment "$ENVIRONMENT" \

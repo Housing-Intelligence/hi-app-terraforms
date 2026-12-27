@@ -96,6 +96,11 @@ aws ssm put-parameter \
 
 echo "[INFO] Join Command published successfully."
 
+# Load manifests from the configured S3 path. This script can also be rerun
+# independently with: sudo /usr/local/sbin/load-kube-manifest.sh
+echo "[INFO] Applying Kubernetes manifests..."
+/usr/local/sbin/load-kube-manifest.sh
+
 echo "====================================="
 echo "[INFO] Control Plane bootstrap completed"
 echo "====================================="

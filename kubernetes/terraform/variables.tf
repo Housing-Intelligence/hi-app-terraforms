@@ -110,3 +110,13 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "k8s_manifest_bucket" {
+  type    = string
+  default = "housing-intelligence-k8s-manifests"
+}
+
+variable "k8s_manifest_path" {
+  type    = string
+  default = "dev-latest"
+}

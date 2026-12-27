@@ -11,7 +11,7 @@ locals {
   )
 
   control_plane_user_data = templatefile(
-    "${path.module}/../scripts/cloud-init.tftpl",
+    "${path.module}/../scripts/control-plane-cloud-init.tftpl",
     {
       bootstrap_env_b64 = base64encode(local.bootstrap_env)
 
@@ -21,6 +21,10 @@ locals {
 
       bootstrap_script_b64 = base64encode(
         file("${path.module}/../scripts/control-plane-bootstrap.sh")
+      )
+
+      manifest_loader_script_b64 = base64encode(
+        file("${path.module}/../scripts/load-kube-manifest.sh")
       )
 
       bootstrap_script_path = "/usr/local/sbin/control-plane-bootstrap.sh"

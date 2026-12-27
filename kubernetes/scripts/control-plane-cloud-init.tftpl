@@ -1,0 +1,37 @@
+#cloud-config
+
+write_files:
+  - path: /etc/kubernetes/bootstrap.env
+    owner: root:root
+    permissions: '0600'
+    encoding: b64
+    content: ${bootstrap_env_b64}
+
+  - path: /usr/local/sbin/prepare-node.sh
+    owner: root:root
+    permissions: '0755'
+    encoding: b64
+    content: ${prepare_node_b64}
+
+  - path: ${bootstrap_script_path}
+    owner: root:root
+    permissions: '0755'
+    encoding: b64
+    content: ${bootstrap_script_b64}
+
+  - path: /usr/local/sbin/load-kube-manifest.sh
+    owner: root:root
+    permissions: '0755'
+    encoding: b64
+    content: ${manifest_loader_script_b64}
+
+  - path: ${service_path}
+    owner: root:root
+    permissions: '0644'
+    encoding: b64
+    content: ${service_b64}
+
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, ${service_name}]
+  - [systemctl, start, --no-block, ${service_name}]

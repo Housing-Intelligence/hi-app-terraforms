@@ -1,8 +1,8 @@
 [Unit]
 Description=Kubernetes Control Plane Bootstrap
-Wants=network-online.target
+StartLimitIntervalSec=0
+Wants=network-online.target containerd.service
 After=network-online.target containerd.service
-Requires=containerd.service
 
 [Service]
 Type=oneshot

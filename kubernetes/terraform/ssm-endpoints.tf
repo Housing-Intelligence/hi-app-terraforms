@@ -1,10 +1,10 @@
 resource "aws_security_group" "ssm_vpc_endpoints" {
   name        = "${var.workspace}-ssm-endpoints"
-  description = "Allow HTTPS access to Systems Manager VPC endpoints"
+  description = "Allow HTTPS access to private AWS service VPC endpoints"
   vpc_id      = var.vpc_id
 
   ingress {
-    description     = "HTTPS from within the VPC"
+    description     = "HTTPS from Kubernetes nodes"
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
@@ -20,8 +20,8 @@ resource "aws_security_group" "ssm_vpc_endpoints" {
   }
 }
 
-resource "aws_vpc_endpoint" "ssm" {
-  for_each = toset(["ssm", "ssmmessages", "ec2messages"])
+resource "aws_vpc_endpoint" "ssm_ecr" {
+  for_each = toset(["ssm", "ssmmessages", "ec2messages", "ecr.api", "ecr.dkr"])
 
   vpc_id              = var.vpc_id
   service_name        = "com.amazonaws.${var.aws_region}.${each.value}"
