@@ -40,7 +40,7 @@ resource "aws_instance" "control_plane" {
   iam_instance_profile = local.instance_profile_name
 
   depends_on = [
-    aws_vpc_endpoint.ssm
+    aws_vpc_endpoint.ssm_ecr
   ]
 
   associate_public_ip_address = false
@@ -88,7 +88,7 @@ resource "aws_instance" "worker" {
   iam_instance_profile = local.instance_profile_name
 
   depends_on = [
-    aws_vpc_endpoint.ssm
+    aws_vpc_endpoint.ssm_ecr
   ]
 
   associate_public_ip_address = false
