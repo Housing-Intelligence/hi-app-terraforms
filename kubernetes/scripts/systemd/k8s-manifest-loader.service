@@ -1,0 +1,15 @@
+[Unit]
+Description=Load Kubernetes manifests from S3
+Requires=k8s-control-plane.service
+After=network-online.target k8s-control-plane.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/load-kube-manifest.sh
+Restart=no
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

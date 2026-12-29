@@ -123,11 +123,6 @@ fi
 echo "[INFO] Labeling first registered worker ${REDIS_STORAGE_NODE} for Redis storage..."
 kubectl label node "$REDIS_STORAGE_NODE" redis-storage=true --overwrite
 
-# Load manifests from the configured S3 path. This script can also be rerun
-# independently with: sudo /usr/local/sbin/load-kube-manifest.sh
-echo "[INFO] Applying Kubernetes manifests..."
-/usr/local/sbin/load-kube-manifest.sh
-
 echo "====================================="
 echo "[INFO] Control Plane bootstrap completed"
 echo "====================================="

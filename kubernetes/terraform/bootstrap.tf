@@ -33,8 +33,15 @@ locals {
         file("${path.module}/../scripts/systemd/k8s-control-plane.service")
       )
 
+      manifest_service_b64 = base64encode(
+        file("${path.module}/../scripts/systemd/k8s-manifest-loader.service")
+      )
+
       service_path = "/etc/systemd/system/k8s-control-plane.service"
       service_name = "k8s-control-plane.service"
+
+      manifest_service_path = "/etc/systemd/system/k8s-manifest-loader.service"
+      manifest_service_name = "k8s-manifest-loader.service"
     }
   )
 

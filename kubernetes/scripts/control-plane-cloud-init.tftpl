@@ -31,7 +31,15 @@ write_files:
     encoding: b64
     content: ${service_b64}
 
+  - path: ${manifest_service_path}
+    owner: root:root
+    permissions: '0644'
+    encoding: b64
+    content: ${manifest_service_b64}
+
 runcmd:
   - [systemctl, daemon-reload]
   - [systemctl, enable, ${service_name}]
+  - [systemctl, enable, ${manifest_service_name}]
   - [systemctl, start, --no-block, ${service_name}]
+  - [systemctl, start, --no-block, ${manifest_service_name}]
