@@ -96,6 +96,33 @@ aws ssm put-parameter \
 
 echo "[INFO] Join Command published successfully."
 
+# Wait for the first worker to register, then label it for Redis storage.
+echo "[INFO] Waiting for the first worker node to register..."
+
+REDIS_STORAGE_NODE=""
+for attempt in $(seq 1 180); do
+    WORKER_NODE=$(kubectl get nodes \
+        --selector='!node-role.kubernetes.io/control-plane' \
+        --sort-by=.metadata.creationTimestamp \
+        -o name 2>/dev/null | head -n 1 || true)
+
+    if [[ -n "$WORKER_NODE" ]]; then
+        REDIS_STORAGE_NODE="${WORKER_NODE#node/}"
+        break
+    fi
+
+    echo "[INFO] No worker node registered yet (attempt ${attempt}/180)."
+    sleep 10
+done
+
+if [[ -z "$REDIS_STORAGE_NODE" ]]; then
+    echo "[ERROR] No worker node registered within 30 minutes."
+    exit 1
+fi
+
+echo "[INFO] Labeling first registered worker ${REDIS_STORAGE_NODE} for Redis storage..."
+kubectl label node "$REDIS_STORAGE_NODE" redis-storage=true --overwrite
+
 # Load manifests from the configured S3 path. This script can also be rerun
 # independently with: sudo /usr/local/sbin/load-kube-manifest.sh
 echo "[INFO] Applying Kubernetes manifests..."

@@ -56,16 +56,16 @@ resource "aws_instance" "control_plane" {
   }
 
   metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required"
+    http_endpoint          = "enabled"
+    http_tokens            = "required"
     instance_metadata_tags = "enabled"
   }
 
   tags = merge(local.common_tags, {
-    Name = "${var.workspace}-control-plane"
-    Role = "control-plane"
-    K8sManifestBucket  = var.k8s_manifest_bucket
-    K8sManifestPath    = var.k8s_manifest_path
+    Name              = "${var.workspace}-control-plane"
+    Role              = "control-plane"
+    K8sManifestBucket = var.k8s_manifest_bucket
+    K8sManifestPath   = var.k8s_manifest_path
   })
 }
 
