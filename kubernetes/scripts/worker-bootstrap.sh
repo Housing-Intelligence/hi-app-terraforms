@@ -21,6 +21,16 @@ until systemctl is-active --quiet containerd; do
     sleep 5
 done
 
+
+REDIS_DATA_DIR="/mnt/redis-data"
+
+mkdir -p "$REDIS_DATA_DIR"
+
+chown 999:999 "$REDIS_DATA_DIR"
+chmod 700 "$REDIS_DATA_DIR"
+
+echo "Redis data directory prepared."
+
 # Already joined?
 JOINED_MARKER="/var/lib/kubernetes/worker-joined"
 
